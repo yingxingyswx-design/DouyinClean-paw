@@ -192,7 +192,7 @@ class App:
         ttk.Checkbutton(param_box, text="跑完一轮后自动循环", variable=self.loop_var).grid(
             row=4, column=0, columnspan=2, sticky="w", pady=(8, 0)
         )
-        self.autostart_var = tk.BooleanVar(value=False)
+        self.autostart_var = tk.BooleanVar(value="--autostart" in sys.argv)
         ttk.Checkbutton(
             param_box, text="启动后自动开始", variable=self.autostart_var
         ).grid(row=5, column=0, columnspan=2, sticky="w", pady=(4, 0))
@@ -455,6 +455,15 @@ class App:
                 for term in queries:
                     if self.stop_event.is_set():
                         break
+                    if page.is_closed():
+                        self.logger.warning("Chrome 窗口已关闭，重新打开…")
+                        try:
+                            if session is not None:
+                                session.close(keep_page=True)
+                        except Exception:
+                            pass
+                        session = open_tool_browser(settings)
+                        page = session.page
                     url = SEARCH_URL.format(term=quote(term))
                     self.logger.info("搜索：%s", term)
                     self.events.put(("status", f"搜索：{term}"))
@@ -509,6 +518,12 @@ class App:
                                         self.events.put(
                                             ("stats", history.counts())
                                         )
+                                        # 检测到并处理完这一批后立刻切到下一个搜索词，
+                                        # 不再为了“多抓几个”继续向下滚动。
+                                        self.logger.info(
+                                            "本批已处理，切换下一个搜索词。"
+                                        )
+                                        break
 
                                 if self.stop_event.is_set():
                                     break
