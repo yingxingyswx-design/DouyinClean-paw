@@ -575,13 +575,9 @@ class App:
                     break
 
                 if cycle_new == 0:
-                    self.logger.info("本轮没有新增，等待 2 分钟后继续循环。")
-                    if not self._wait(120):
-                        break
+                    self.logger.info("本轮没有新增，立即继续下一轮。")
                 else:
-                    self.logger.info("本轮新增 %d 个，30 秒后进入下一轮。", cycle_new)
-                    if not self._wait(30):
-                        break
+                    self.logger.info("本轮新增 %d 个，继续下一轮。", cycle_new)
 
         except Exception as exc:
             self.logger.exception("运行失败：%s", exc)
